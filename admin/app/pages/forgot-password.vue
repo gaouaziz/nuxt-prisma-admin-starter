@@ -1,0 +1,10 @@
+<template>
+  <main class="auth-page"><form class="auth-card" @submit.prevent="submit"><img src="https://images.vogcar.site/images/logo-gaou-car.png" alt="Gaou Car" /><h1>Réinitialiser le mot de passe</h1><p>Indiquez l’adresse e-mail associée à votre compte.</p><p v-if="message" class="notice" role="status">{{ message }}</p><p v-if="error" class="error" role="alert">{{ error }}</p><label>Adresse e-mail<input v-model="email" class="field" type="email" autocomplete="email" required /></label><button class="primary" :disabled="loading">{{ loading ? 'Envoi…' : 'Envoyer le lien' }}</button><NuxtLink to="/login">Retour à la connexion</NuxtLink></form></main>
+</template>
+<script setup lang="ts">
+const email = ref(''); const message = ref(''); const error = ref(''); const loading = ref(false)
+async function submit() { loading.value = true; error.value = ''; try { const result = await $fetch<{ message: string }>('/api/auth/password-reset/request', { method: 'POST', body: { email: email.value } }); message.value = result.message } catch { error.value = 'Impossible d’envoyer le lien pour le moment.' } finally { loading.value = false } }
+</script>
+<style scoped>
+.auth-page{min-height:100vh;display:grid;place-items:center;padding:24px;background:#f5f7f5}.auth-card{width:min(100%,420px);display:grid;gap:15px;padding:34px;background:#fff;border:1px solid #e8ece9;border-radius:14px}.auth-card img{width:145px;max-height:72px;object-fit:contain}.auth-card h1{margin:0;font:700 25px Manrope,sans-serif}.auth-card p{margin:0;color:#7e8b83;font-size:14px}.auth-card label{display:grid;gap:7px;color:#536158;font-size:13px;font-weight:600}.field{height:42px;border:1px solid #dfe6e1;border-radius:7px;padding:0 11px;font:inherit}.primary{height:42px;border:0;border-radius:7px;background:#b78300;color:#fff;font-weight:700}.auth-card>a{text-align:center;color:#a87500;font-size:13px}.error{padding:10px;border-radius:7px;background:#fff1ef;color:#a13d32!important}.notice{padding:10px;border-radius:7px;background:#fff3cc;color:#a87500!important}
+</style>

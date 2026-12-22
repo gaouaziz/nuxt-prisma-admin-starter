@@ -1,0 +1,78 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../server/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ManagerRole {
+  ADMIN
+  MANAGER
+  EMPLOYEE
+}
+
+enum ManagerTokenPurpose {
+  INVITATION
+  PASSWORD_RESET
+}
+
+model Manager {
+  id           String        @id @default(cuid())
+  name         String
+  email        String        @unique
+  passwordHash String?       @map("password_hash")
+  role         ManagerRole   @default(EMPLOYEE)
+  active       Boolean       @default(true)
+  sessionVersion Int         @default(0) @map("session_version")
+  verifiedAt   DateTime?     @map("verified_at")
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+  tokens       ManagerToken[]
+
+  @@index([role, active])
+  @@map("managers")
+}
+
+model ManagerToken {
+  id        String              @id @default(cuid())
+  managerId String              @map("manager_id")
+  purpose   ManagerTokenPurpose
+  tokenHash String              @unique @map("token_hash")
+  expiresAt DateTime            @map("expires_at")
+  usedAt    DateTime?           @map("used_at")
+  createdAt DateTime            @default(now()) @map("created_at")
+  manager   Manager             @relation(fields: [managerId], references: [id], onDelete: Cascade)
+
+  @@index([managerId, purpose, expiresAt])
+  @@map("manager_tokens")
+}
+
+model Client {
+  id                   String    @id @default(cuid())
+  notionPageId         String?   @unique @map("notion_page_id")
+  name                 String
+  phone                String?
+  email                String?
+  clientType           String?   @map("client_type")
+  nationalityLanguage  String?   @map("nationality_language")
+  iceNumber            String?   @map("ice_number")
+  contactPerson        String?   @map("contact_person")
+  driversLicenseNumber String?   @map("drivers_license_number")
+  idCardPassportNumber String?   @map("id_card_passport_number")
+  licenseExpiryDate    DateTime? @map("license_expiry_date") @db.Date
+  documents            Json?
+  source               String?
+  clientStatus         String?   @map("client_status")
+  notes                String?
+  notionLastEditedTime DateTime? @map("notion_last_edited_time")
+  syncState            String    @default("SYNCED") @map("sync_state")
+  createdAt            DateTime  @default(now()) @map("created_at")
+  updatedAt            DateTime  @updatedAt @map("updated_at")
+
+  @@index([name])
+  @@index([phone])
+  @@index([email])
+  @@map("clients")
+}

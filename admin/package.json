@@ -1,0 +1,33 @@
+{
+  "name": "admin",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.22.3"
+  },
+  "scripts": {
+    "build": "nuxt build",
+    "dev": "nuxt dev",
+    "generate": "nuxt generate",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare",
+    "manager:create-admin": "tsx prisma/create-admin.ts"
+  },
+  "dependencies": {
+    "@adonisjs/hash": "^9.1.1",
+    "@aws-sdk/client-s3": "^3.1192.0",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "nodemailer": "^10.6.7",
+    "nuxt": "^4.7.1",
+    "nuxt-auth-utils": "^0.6.5",
+    "resend": "^6.47.0",
+    "vue": "^3.5.46",
+    "vue-router": "^5.5.3"
+  },
+  "devDependencies": {
+    "dotenv": "^18.0.10",
+    "prisma": "^7.10.1",
+    "tsx": "^4.23.16"
+  }
+}
