@@ -33,11 +33,12 @@ export async function sendManagerLink(email: string, name: string, token: string
     secure: true,
     auth: { user: String(config.zohoUser), pass: String(config.zohoPass) },
   })
+  const appName = String(config.public?.appName || 'Admin')
   await transporter.sendMail({
     from: String(config.zohoUser),
     to: email,
-    subject: purpose === 'INVITATION' ? 'Votre accès Vogcar' : 'Réinitialisation de votre mot de passe Vogcar',
-    html: `<p>Bonjour ${escapeHtml(name)},</p><p>${purpose === 'INVITATION' ? 'Votre compte GaouCar est prêt à être activé.' : 'Une demande de réinitialisation de mot de passe a été effectuée.'}</p><p><a href="${link}">${purpose === 'INVITATION' ? 'Activer mon compte' : 'Choisir un nouveau mot de passe'}</a></p><p>Ce lien expire ${purpose === 'INVITATION' ? 'dans 48 heures' : 'dans une heure'}.</p>`,
+    subject: purpose === 'INVITATION' ? `Votre accès ${appName}` : `Réinitialisation de votre mot de passe ${appName}`,
+    html: `<p>Bonjour ${escapeHtml(name)},</p><p>${purpose === 'INVITATION' ? `Votre compte ${escapeHtml(appName)} est prêt à être activé.` : 'Une demande de réinitialisation de mot de passe a été effectuée.'}</p><p><a href="${link}">${purpose === 'INVITATION' ? 'Activer mon compte' : 'Choisir un nouveau mot de passe'}</a></p><p>Ce lien expire ${purpose === 'INVITATION' ? 'dans 48 heures' : 'dans une heure'}.</p>`,
   })
 }
 

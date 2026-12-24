@@ -1,7 +1,7 @@
 <template>
   <main class="auth-page">
     <form class="auth-card" @submit.prevent="login">
-      <img class="brand-logo" src="/logo-gaou-car.png" alt="Gaou Car" />
+      <img class="brand-logo" :src="appLogo" :alt="appName" />
       <p class="eyebrow">ESPACE PROFESSIONNEL</p>
       <h1>Connexion</h1>
       <p class="intro">Connectez-vous à votre espace de gestion.</p>
@@ -11,11 +11,12 @@
       <button class="primary" :disabled="loading"><span v-if="loading" class="button-spinner" aria-hidden="true"></span>{{ loading ? 'Connexion…' : 'Se connecter' }}</button>
       <NuxtLink class="forgot-link" to="/forgot-password">Mot de passe oublié ?</NuxtLink>
     </form>
-    <p class="auth-footer">© 2026 Gaou Car</p>
+    <p class="auth-footer">© 2026 {{ appName }}</p>
   </main>
 </template>
 
 <script setup lang="ts">
+const { public: { appName, appLogo } } = useRuntimeConfig()
 const email = ref('')
 const password = ref('')
 const error = ref('')

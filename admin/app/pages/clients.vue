@@ -25,11 +25,12 @@
           <label class="search-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg><input v-model="search" type="search" placeholder="Rechercher un client…" aria-label="Rechercher des clients" /></label>
           <label class="filter-select"><span class="sr-only">Filtrer par statut</span><select v-model="statusFilter"><option value="">Tous les statuts</option><option value="ACTIVE">Actif</option><option value="LEAD">Prospect</option><option value="INACTIVE">Inactif</option><option value="PENDING">En attente</option></select><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></label>
           <label class="filter-select"><span class="sr-only">Filtrer par type de client</span><select v-model="clientTypeFilter"><option value="">Tous les types</option><option value="Individual">Particulier</option><option value="Corporate">Entreprise</option></select><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></label>
+          <button v-if="activeFilterCount" class="filter-reset" type="button" @click="clearClientFilters"><span aria-hidden="true">↺</span><span>{{ activeFilterCount }} filtre{{ activeFilterCount > 1 ? 's' : '' }} actif{{ activeFilterCount > 1 ? 's' : '' }} · Réinitialiser les filtres</span></button>
         </div>
       </div>
 
       <div v-if="error" class="load-error"><div class="error-symbol">!</div><div><strong>Impossible de charger les fiches clients</strong><p>Vérifiez la connexion à la base de données et l’application des migrations clients.</p><button class="secondary-btn" type="button" @click="refresh()">Réessayer</button></div></div>
-      <div v-else-if="showLoading" class="loading-state" role="status" aria-live="polite"><img src="/logo-gaou-car.png" alt="Chargement des clients" /><span>Chargement des fiches clients…</span></div>
+      <div v-else-if="showLoading" class="loading-state" role="status" aria-live="polite"><img :src="appLogo" alt="Chargement des clients" /><span>Chargement des fiches clients…</span></div>
       <div v-else-if="filteredClients.length === 0" class="empty-state">
         <div class="empty-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.25"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M16 5.5a3.25 3.25 0 0 1 0 6.25M17 14a5 5 0 0 1 3.5 4.75"/></svg></div>
         <h3>{{ search || statusFilter || clientTypeFilter || licenseFilter ? 'Aucun client ne correspond à vos filtres' : 'Votre répertoire est prêt' }}</h3>
@@ -82,7 +83,7 @@
                 <div class="form-field" :class="{ 'field-invalid': fieldErrors.contactPerson }"><label class="form-label" for="client-contact-person">Personne à contacter <span v-if="isRequired('contactPerson')" class="required">*</span></label><input id="client-contact-person" v-model="form.contactPerson" class="form-control" autocomplete="name" maxlength="100" placeholder="Nom du contact principal" @input="clearFieldError('contactPerson')" @blur="validateField('contactPerson')" /><small v-if="fieldErrors.contactPerson" class="field-error">{{ fieldErrors.contactPerson }}</small></div>
               </template>
               <div class="form-field" :class="{ 'field-invalid': fieldErrors.driversLicenseNumber }"><label class="form-label" for="client-license">Numéro de permis de conduire <span v-if="isRequired('driversLicenseNumber')" class="required">*</span></label><input id="client-license" v-model="form.driversLicenseNumber" class="form-control" maxlength="30" placeholder="Numéro de permis" @input="clearFieldError('driversLicenseNumber')" @blur="validateField('driversLicenseNumber')" /><small v-if="fieldErrors.driversLicenseNumber" class="field-error">{{ fieldErrors.driversLicenseNumber }}</small></div>
-              <div class="form-field" :class="{ 'field-invalid': fieldErrors.licenseExpiryDate }"><label class="form-label" for="client-license-expiry">Date d’expiration du permis <span v-if="isRequired('licenseExpiryDate')" class="required">*</span></label><input id="client-license-expiry" v-model="form.licenseExpiryDate" class="form-control" type="date" :min="todayInMorocco()" :max="maxLicenseExpiryDate()" @change="clearFieldError('licenseExpiryDate'); validateField('licenseExpiryDate')" /><small v-if="fieldErrors.licenseExpiryDate" class="field-error">{{ fieldErrors.licenseExpiryDate }}</small></div>
+              <div class="form-field" :class="{ 'field-invalid': fieldErrors.licenseExpiryDate }"><label class="form-label" for="client-license-expiry">Date d’expiration du permis <span v-if="isRequired('licenseExpiryDate')" class="required">*</span></label><input id="client-license-expiry" v-model="form.licenseExpiryDate" class="form-control" type="date" lang="fr-FR" :min="todayInMorocco()" :max="maxLicenseExpiryDate()" @change="clearFieldError('licenseExpiryDate'); validateField('licenseExpiryDate')" /><small v-if="fieldErrors.licenseExpiryDate" class="field-error">{{ fieldErrors.licenseExpiryDate }}</small></div>
               <div class="form-field" :class="{ 'field-invalid': fieldErrors.idCardPassportNumber }"><label class="form-label" for="client-id-number">N° CIN / passeport <span v-if="isRequired('idCardPassportNumber')" class="required">*</span></label><input id="client-id-number" v-model="form.idCardPassportNumber" class="form-control" maxlength="30" placeholder="Numéro du document" @input="clearFieldError('idCardPassportNumber')" @blur="validateField('idCardPassportNumber')" /><small v-if="fieldErrors.idCardPassportNumber" class="field-error">{{ fieldErrors.idCardPassportNumber }}</small></div>
               <div class="form-field">
                 <label class="form-label" for="client-source">Origine</label>
@@ -193,8 +194,9 @@ const { data: clients, pending, error, refresh } = await useFetch<ClientRecord[]
   server: false,
   default: () => [],
 })
+const { public: { appName, appLogo } } = useRuntimeConfig()
 useHead({
-  title: 'Clients · Gaou Car',
+  title: `Gestion des clients | ${appName || 'Gaou Car'}`,
   htmlAttrs: { lang: 'fr' },
 })
 const isHydrating = ref(true)
@@ -268,6 +270,7 @@ const clientTypeFilter = ref(typeof route.query.type === 'string' ? route.query.
 const licenseFilter = ref(typeof route.query.license === 'string' ? route.query.license : '')
 const currentPage = ref(1)
 const pageSize = ref(8)
+const activeFilterCount = computed(() => [search.value.trim(), statusFilter.value, clientTypeFilter.value, licenseFilter.value].filter(Boolean).length)
 type ClientSortKey = 'name' | 'licenseExpiryDate' | 'createdAt'
 const sortKey = ref<ClientSortKey>('name')
 const sortDirection = ref<'asc' | 'desc'>('asc')
@@ -339,6 +342,7 @@ function clearClientFilters() {
   statusFilter.value = ''
   clientTypeFilter.value = ''
   licenseFilter.value = ''
+  currentPage.value = 1
   if (Object.keys(route.query).length) void navigateTo('/clients', { replace: true })
 }
 function openClientDetails(client: ClientRecord) {
@@ -646,4 +650,5 @@ function formatSize(size: number) {
 .client-stats{grid-template-columns:repeat(4,minmax(0,1fr))}.stat-card-button{width:100%;border:1px solid #e9eeea;color:inherit;text-align:left;font:inherit;cursor:pointer}.stat-card-button:hover,.stat-card-button.selected{border-color:#d6b34e;box-shadow:0 3px 12px #b7830018}.stat-card-button .stat-value,.stat-card-button .stat-meta{display:block}.stat-icon.red{background:#fff0ee;color:#b74338}.status-active{background:#e8f4ea;color:#287a3f}.status-lead{background:#fff5e6;color:#a8752a}.license-expiry{display:flex;align-items:center;gap:7px}.license-expired{color:#b74338;font-weight:600}.license-soon{color:#9a5b00;font-weight:600}.license-badge{padding:3px 6px;border-radius:20px;background:#f1f3f2;color:#66736a;font-size:10px;font-weight:600}.license-expired .license-badge{background:#fff0ee;color:#b74338}.license-soon .license-badge{background:#fff3df;color:#a85d00}:global(html){scrollbar-gutter:stable}.individual-tag{display:inline-flex;align-items:center;padding:3px 7px;border-radius:6px;background:transparent;border:1px solid #d1d5db;color:#4b5563;font-size:11px;font-weight:600}.company-tag{display:inline-flex;align-items:center;gap:5px;padding:4px 7px;border-radius:6px;background:#eef3fa;color:#496b91;font-size:11px;font-weight:600}.company-tag svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.sort-button{padding:5px 0;border:0;background:transparent;color:inherit;font:inherit;font-size:inherit;font-weight:inherit;letter-spacing:inherit;cursor:pointer}.sort-button:hover{color:#a87500}.table-scroll{overflow-x:auto}.data-table th{position:sticky;top:0;z-index:1}.page-size-control{display:flex;align-items:center;gap:6px;color:#738077;font-size:11px}.page-size-control select{height:29px;padding:0 6px;border:1px solid #dfe7e1;border-radius:6px;background:#fff;color:#53645a;font:inherit}.client-stats .stat-label{font-size:10px}@media(max-width:1000px){.client-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.client-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.client-stats .stat-card:last-child{grid-column:auto}.table-footer{justify-content:flex-start}.footer-note{margin-left:auto}}
 .client-row{cursor:pointer}.client-row:hover td{background:#fbfcf9}.client-row:focus-visible{outline:2px solid #c28a00;outline-offset:-2px}.details-modal{width:min(100%,620px)}.client-details-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px;margin:0}.client-details-grid>div{min-width:0}.client-details-grid dt{margin-bottom:5px;color:#87938b;font-size:11px}.client-details-grid dd{margin:0;color:#34463a;font-size:13px;overflow-wrap:anywhere}.client-details-grid dd.license-expired,.client-details-grid dd .license-expired{color:#b74338}.detail-notes{grid-column:1/-1}.detail-notes dd{white-space:pre-wrap}@media(max-width:560px){.client-details-grid{grid-template-columns:1fr}.detail-notes{grid-column:auto}}
 @media(max-width:1100px){.directory-toolbar{align-items:flex-start;flex-direction:column}.table-tools{width:100%;flex-wrap:wrap}.search-box{flex:1;min-width:180px}}
+.filter-reset{min-height:34px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;border:1px solid #e7d9b0;border-radius:7px;background:#fffaf0;color:#765700;font-size:11px;font-weight:600;white-space:nowrap;cursor:pointer;transition:background .15s,border-color .15s,color .15s}.filter-reset>span:first-child{font-size:17px;line-height:1}.filter-reset:hover{border-color:#d5b95e;background:#fff3cc;color:#674a00}.filter-reset:focus-visible{outline:2px solid #8f6500;outline-offset:2px}@media(max-width:560px){.filter-reset{min-height:38px;width:100%;justify-content:flex-start;padding:0 12px}}
 </style>
